@@ -15,7 +15,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Download and validate upstream YouTube domain list
+      - name: Download, resolve and validate YouTube routing entries
         shell: bash
         run: |
           set -euo pipefail
@@ -25,11 +25,13 @@ jobs:
 
           python3 - <<'PY'
           from pathlib import Path
+          import ipaddress
           import re
+          import socket
 
           raw = Path("/tmp/youtube.lst").read_text(encoding="utf-8")
           domains = []
-          pattern = re.compile(r"(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}")
+          pattern = re.compile(r"(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}")
           for line in raw.splitlines():
               value = line.strip().lower().rstrip(".")
               if not value or value.startswith("#"):
@@ -42,14 +44,33 @@ jobs:
           if len(domains) < 8:
               raise SystemExit(f"Upstream list unexpectedly short: {len(domains)} domains")
 
+          # Resolve current A records. Store each address as a /32 host route;
+          # do not widen them into Google-owned network ranges.
+          ipv4 = set()
+          for domain in domains:
+              try:
+                  for result in socket.getaddrinfo(domain, None, socket.AF_INET, socket.SOCK_STREAM):
+                      address = ipaddress.IPv4Address(result[4][0])
+                      ipv4.add(f"{address}/32")
+              except socket.gaierror:
+                  pass
+
+          if len(ipv4) < 5:
+              raise SystemExit(f"Too few IPv4 addresses resolved: {len(ipv4)}")
+
           header = [
-              "# YouTube domain rules for MagiTrickle",
-              "# Source: https://github.com/itdoginfo/allow-domains/blob/main/Services/youtube.lst",
-              "# Generated automatically by GitHub Actions. One domain per line.",
+              "# YouTube routing rules for MagiTrickle",
+              "# Domains: https://github.com/itdoginfo/allow-domains/blob/main/Services/youtube.lst",
+              "# IPv4: current A-record results for the domains below, represented as /32 host routes.",
+              "# Generated automatically by GitHub Actions. DNS-derived IPv4 entries are best-effort and may change.",
               "",
+              "# Domains",
           ]
-          Path("YouTube.mtrickle").write_text("\n".join(header + domains) + "\n", encoding="utf-8")
-          print(f"Validated {len(domains)} YouTube domains")
+          output = header + domains + ["", "# IPv4 CIDR (/32 host routes)"] + sorted(
+              ipv4, key=lambda item: int(ipaddress.IPv4Address(item.split("/")[0]))
+          )
+          Path("YouTube.mtrickle").write_text("\\n".join(output) + "\\n", encoding="utf-8")
+          print(f"Validated {len(domains)} domains and resolved {len(ipv4)} IPv4 host routes")
           PY
 
       - name: Commit changes if needed
@@ -60,6 +81,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "YouTube list is already up to date."
           else
-            git commit -m "chore: update YouTube domain list"
+            git commit -m "chore: update YouTube domains and IPv4 routes"
             git push
           fi
