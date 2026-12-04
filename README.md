@@ -1,6 +1,6 @@
 # YouTube routing rules for MagiTrickle
 
-This repository contains only the YouTube domain subscription.
+This repository contains the YouTube domain list plus best-effort IPv4 host routes derived from current DNS A records.
 
 ## MagiTrickle subscription URL
 
@@ -10,10 +10,14 @@ Add this URL as a subscription in MagiTrickle, associate it with your YouTube ro
 
 ## Automatic updates
 
-GitHub Actions downloads the community-maintained YouTube domain list daily at 03:29 UTC, validates the entries, and commits the updated `YouTube.mtrickle` file only when it changes.
+GitHub Actions downloads the community-maintained YouTube domain list daily at 03:29 UTC, resolves its domains to current IPv4 A records, validates the results, and commits the updated `YouTube.mtrickle` file only when it changes.
 
 You can also run the workflow manually from the **Actions** tab.
 
-## Scope and limitations
+## IPv4 behavior and limitations
 
-This is a domain-only list. It does not include broad Google IP ranges because those ranges also serve unrelated Google products and could route more traffic through the VPN than intended. Domain-based routing may not catch direct-IP connections, and no community list can guarantee coverage of every YouTube endpoint or network.
+- IPv4 addresses are generated as `/32` host routes from DNS A records for the domains in the upstream YouTube list.
+- This is a snapshot of DNS answers at workflow time, not a stable or official YouTube IPv4 allocation list. Addresses can change between daily updates.
+- DNS resolution may return different addresses depending on the resolver and region; some hostnames may not resolve during a run.
+- Broad Google IP ranges are intentionally excluded because they also serve unrelated Google products and would route unrelated traffic through the VPN.
+- Domains and DNS-derived IPv4 routes are best-effort; this cannot guarantee coverage of every YouTube endpoint or network.
