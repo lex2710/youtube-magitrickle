@@ -31,7 +31,7 @@ jobs:
 
           raw = Path("/tmp/youtube.lst").read_text(encoding="utf-8")
           domains = []
-          pattern = re.compile(r"(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}")
+          pattern = re.compile(r"(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}")
           for line in raw.splitlines():
               value = line.strip().lower().rstrip(".")
               if not value or value.startswith("#"):
@@ -69,7 +69,7 @@ jobs:
           output = header + domains + ["", "# IPv4 CIDR (/32 host routes)"] + sorted(
               ipv4, key=lambda item: int(ipaddress.IPv4Address(item.split("/")[0]))
           )
-          Path("YouTube.mtrickle").write_text("\\n".join(output) + "\\n", encoding="utf-8")
+          Path("YouTube.mtrickle").write_text("\n".join(output) + "\n", encoding="utf-8")
           print(f"Validated {len(domains)} domains and resolved {len(ipv4)} IPv4 host routes")
           PY
 
