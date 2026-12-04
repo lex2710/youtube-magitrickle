@@ -1,6 +1,9 @@
-# YouTube domain rules for MagiTrickle
-# Source: https://github.com/itdoginfo/allow-domains/blob/main/Services/youtube.lst
-# Generated automatically by GitHub Actions. One domain per line.
+# YouTube routing rules for MagiTrickle
+# Domains: https://github.com/itdoginfo/allow-domains/blob/main/Services/youtube.lst
+# IPv4: current A-record results for the domains below, represented as /32 host routes.
+# Generated automatically by GitHub Actions. DNS-derived IPv4 entries are best-effort and may change.
+
+# Domains
 youtube.com
 ytimg.com
 yting.com
@@ -19,3 +22,63 @@ yt-video-upload.l.google.com
 jnn-pa.googleapis.com
 returnyoutubedislikeapi.com
 yt3.googleusercontent.com
+
+# IPv4 CIDR (/32 host routes)
+74.125.137.91/32
+74.125.137.93/32
+74.125.137.100/32
+74.125.137.101/32
+74.125.137.102/32
+74.125.137.113/32
+74.125.137.136/32
+74.125.137.138/32
+74.125.137.139/32
+74.125.137.190/32
+104.21.47.95/32
+142.250.101.100/32
+142.250.101.101/32
+142.250.101.113/32
+142.250.101.132/32
+142.250.101.138/32
+142.250.101.139/32
+142.250.101.198/32
+142.250.141.100/32
+142.250.141.101/32
+142.250.141.139/32
+142.251.2.91/32
+142.251.2.93/32
+142.251.2.101/32
+142.251.2.113/32
+142.251.2.132/32
+142.251.2.136/32
+142.251.2.190/32
+142.251.32.161/32
+142.251.32.174/32
+142.251.34.65/32
+142.251.34.78/32
+142.251.40.97/32
+142.251.40.110/32
+142.251.41.1/32
+142.251.41.14/32
+142.251.45.1/32
+142.251.45.14/32
+142.251.210.129/32
+142.251.210.132/32
+142.251.210.142/32
+142.251.214.97/32
+142.251.214.110/32
+142.251.215.174/32
+142.251.215.193/32
+142.251.215.206/32
+142.251.215.238/32
+142.251.215.239/32
+142.251.218.14/32
+172.67.146.99/32
+172.217.112.4/32
+172.217.113.4/32
+172.217.114.4/32
+172.217.115.4/32
+172.217.116.4/32
+172.217.117.4/32
+172.217.118.4/32
+172.217.119.4/32
