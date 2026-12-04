@@ -13,7 +13,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          ref: main
 
       - name: Download, resolve and validate YouTube routing entries
         shell: bash
@@ -44,8 +46,6 @@ jobs:
           if len(domains) < 8:
               raise SystemExit(f"Upstream list unexpectedly short: {len(domains)} domains")
 
-          # Resolve current A records. Store each address as a /32 host route;
-          # do not widen them into Google-owned network ranges.
           ipv4 = set()
           for domain in domains:
               try:
